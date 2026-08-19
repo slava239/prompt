@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Подсказка · Тест Подсознания</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+  :root{
+    --paper: #efe7d5;
+    --paper-2: #e6dcc4;
+    --ink: #1e3a5c;
+    --ink-soft: #4a6383;
+    --gold: #a8823c;
+    --gold-soft: #c8ab6f;
+    --yes: #3f6b4a;
+    --no: #8b3b3b;
+    --retest: #7a6635;
+    --text: #2a2620;
+    --text-dim: #6b6353;
+    --shadow: 0 10px 30px rgba(30,20,10,.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color: transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family: 'EB Garamond', Georgia, serif;
+    color: var(--text);
+    background:
+      radial-gradient(ellipse at top left, rgba(255,255,255,.35), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(0,0,0,.06), transparent 55%),
+      var(--paper);
+    min-height:100%;
+    display:flex;
+    justify-content:center;
+    padding: 18px 14px 40px;
+  }
+  .sheet{
+    width:100%;
+    max-width: 460px;
+    position:relative;
+    background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+    padding: 26px 22px 22px;
+    border: 1px solid rgba(30,58,92,.15);
+  }
+  .corner{position:absolute; width:34px; height:34px; opacity:.55; pointer-events:none;}
+  .corner svg{width:100%; height:100%;}
+  .corner.tl{top:8px; left:8px;}
+  .corner.tr{top:8px; right:8px; transform:scaleX(-1);}
+  .corner.bl{bottom:8px; left:8px; transform:scaleY(-1);}
+  .corner.br{bottom:8px; right:8px; transform:scale(-1,-1);}
+
+  header{text-align:center; margin-bottom: 6px;}
+  .eyebrow{
+    font-family:'EB Garamond', serif; font-style:italic; letter-spacing:.14em;
+    text-transform:uppercase; font-size:11px; color: var(--gold);
+  }
+  h1{
+    font-family:'Cormorant Garamond', serif; font-weight:700;
+    font-size: 30px; letter-spacing:.01em; margin: 2px 0 2px; color: var(--ink);
+  }
+  .sub{font-size:13.5px; color:var(--text-dim); font-style:italic; margin-bottom:18px;}
+
+  .dial-wrap{
+    position:relative; width: 240px; height:240px; margin: 6px auto 14px;
+  }
+  svg.dial{width:100%; height:100%; transform: rotate(-90deg);}
+  .dial-center{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; text-align:center; pointer-events:none;
+  }
+  .dial-word{
+    font-family:'Cormorant Garamond', serif; font-weight:700; font-size: 27px;
+    color: var(--ink); min-height: 34px; transition: opacity .04s linear;
+    letter-spacing:.01em;
+  }
+  .dial-word.hot{filter: blur(.4px);}
+  .dial-hint{font-size:11px; color:var(--text-dim); letter-spacing:.08em; text-transform:uppercase; margin-top:4px;}
+
+  .needle{
+    position:absolute; left:50%; top:50%; width:4px; height:92px;
+    background: linear-gradient(180deg, var(--ink) 0%, var(--gold) 100%);
+    transform-origin: 50% 100%;
+    transform: translate(-50%,-100%) rotate(0deg);
+    border-radius: 3px;
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+  .needle::after{
+    content:''; position:absolute; left:50%; bottom:-6px; width:12px; height:12px;
+    background: var(--gold); border-radius:50%; transform: translateX(-50%);
+    box-shadow: 0 0 0 3px var(--paper);
+  }
+
+  .marker-wrap{
+    position:absolute; left:50%; top:50%; width:0; height:0;
+    transform-origin:0 0; transform:rotate(0deg); pointer-events:none;
+  }
+  .land-marker{
+    position:absolute; left:-6px; top:-106px; width:12px; height:12px;
+    border-radius:50%; background: var(--gold);
+    box-shadow: 0 0 0 3px var(--paper), 0 0 10px rgba(168,130,60,.75);
+    opacity:0; transition: opacity .35s ease;
+  }
+  .land-marker.show{opacity:1;}
+
+  .ms-live{
+    font-family:'Courier New', monospace; font-size:12px; color:var(--ink-soft);
+    margin-top:5px; letter-spacing:.02em;
+  }
+
+  .stage{text-align:center; min-height: 30px; margin-bottom:10px; font-size:13px; color:var(--text-dim); font-style:italic;}
+
+  button.main{
+    display:block; width:100%; padding: 16px 10px;
+    background: var(--ink); color: var(--paper);
+    border:none; border-radius: 4px; font-family:'Cormorant Garamond', serif;
+    font-weight:700; font-size:19px; letter-spacing:.04em; text-transform:uppercase;
+    cursor:pointer; transition: transform .08s ease, background .15s ease;
+    box-shadow: 0 4px 14px rgba(30,58,92,.28);
+  }
+  button.main:active{transform: scale(.98);}
+  button.main.stopping{background: var(--gold); color:#2a2620;}
+
+  .result-card{
+    margin-top:16px; border-radius:5px; padding:14px 16px;
+    border:1px solid rgba(30,58,92,.18); background: rgba(255,255,255,.35);
+    display:none;
+  }
+  .result-card.show{display:block;}
+  .result-line{display:flex; align-items:baseline; justify-content:space-between; gap:10px;}
+  .result-answer{font-family:'Cormorant Garamond', serif; font-weight:700; font-size:24px;}
+  .result-answer.yes{color:var(--yes);}
+  .result-answer.no{color:var(--no);}
+  .result-answer.retest{color:var(--retest);}
+  .result-streak{font-size:12px; color:var(--text-dim); font-style:italic;}
+  .confirmed{
+    margin-top:6px; font-size:12.5px; letter-spacing:.06em; text-transform:uppercase;
+    color: var(--gold); font-style:normal; font-weight:600;
+  }
+  .result-precise{
+    margin-top:10px; padding-top:10px; border-top:1px dashed rgba(30,58,92,.2);
+    font-family:'Courier New', monospace; font-size:11.5px; color:var(--text-dim);
+    line-height:1.7;
+  }
+  .result-precise b{color:var(--ink); font-weight:600;}
+
+  details.settings{margin-top:20px;}
+  summary{
+    cursor:pointer; font-size:13px; letter-spacing:.08em; text-transform:uppercase;
+    color: var(--ink-soft); outline:none; padding:6px 0;
+  }
+  .settings-body{padding-top:10px; border-top:1px solid rgba(30,58,92,.15); margin-top:8px;}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin:10px 0;}
+  .row label{font-size:13.5px; color:var(--text);}
+  select, input[type=number]{
+    font-family:'EB Garamond', serif; font-size:14px; padding:6px 8px;
+    border:1px solid rgba(30,58,92,.3); border-radius:3px; background:#fff9ec; color:var(--text);
+    width:88px;
+  }
+  .weights{display:flex; gap:8px;}
+  .weights .wf{display:flex; flex-direction:column; align-items:center; gap:3px;}
+  .weights .wf span{font-size:10.5px; color:var(--text-dim); text-transform:uppercase; letter-spacing:.05em;}
+  .weights input{width:56px; text-align:center;}
+  .ratio-note{font-size:11.5px; color:var(--text-dim); font-style:italic; margin-top:4px;}
+
+  .segbtns{display:flex; gap:6px; margin-top:8px;}
+  .segbtns button{
+    flex:1; padding:6px 4px; font-size:12px; font-family:'EB Garamond', serif;
+    border:1px solid rgba(30,58,92,.3); background:transparent; color:var(--ink-soft);
+    border-radius:3px; cursor:pointer;
+  }
+  .segbtns button.active{background:var(--ink); color:var(--paper); border-color:var(--ink);}
+
+  .history{margin-top:16px;}
+  .history h3{
+    font-family:'Cormorant Garamond', serif; font-size:14px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-soft); margin:0 0 8px; font-weight:600;
+  }
+  .hist-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; max-height:150px; overflow-y:auto;}
+  .hist-list li{
+    display:flex; justify-content:space-between; font-size:12.5px; color:var(--text-dim);
+    padding:4px 6px; border-bottom: 1px dashed rgba(30,58,92,.15);
+  }
+  .hist-list li .a{font-weight:600;}
+  .hist-list li .a.yes{color:var(--yes);}
+  .hist-list li .a.no{color:var(--no);}
+  .hist-list li .a.retest{color:var(--retest);}
+  .clear-btn{
+    margin-top:8px; background:none; border:none; color:var(--text-dim);
+    font-size:11.5px; text-decoration:underline; cursor:pointer; padding:0;
+  }
+
+  .deviation{margin-top:18px;}
+  .deviation h3{
+    font-family:'Cormorant Garamond', serif; font-size:14px; letter-spacing:.06em;
+    text-transform:uppercase; color:var(--ink-soft); margin:0 0 10px; font-weight:600;
+  }
+  .deviation h3 span{font-family:'EB Garamond', serif; text-transform:none; letter-spacing:0; font-style:italic; color:var(--text-dim); font-size:12px;}
+  .dev-row{display:grid; grid-template-columns: 70px 1fr auto; align-items:center; gap:8px; margin-bottom:9px;}
+  .dev-label{font-size:12.5px; color:var(--text); display:flex; align-items:center; gap:6px;}
+  .dot{width:8px; height:8px; border-radius:50%; display:inline-block; flex:none;}
+  .dot.yes{background:var(--yes);} .dot.no{background:var(--no);} .dot.retest{background:var(--retest);}
+  .dev-track{position:relative; height:14px; background:rgba(30,58,92,.08); border-radius:3px; overflow:visible;}
+  .dev-actual{position:absolute; left:0; top:0; height:100%; border-radius:3px; width:0%; transition: width .35s ease;}
+  .dev-actual.yes{background: rgba(63,107,74,.55);}
+  .dev-actual.no{background: rgba(139,59,59,.55);}
+  .dev-actual.retest{background: rgba(122,102,53,.55);}
+  .dev-target{position:absolute; top:-3px; height:20px; width:2px; background:var(--ink); left:0%;}
+  .dev-target::after{content:''; position:absolute; top:-4px; left:-3px; border:4px solid transparent; border-top-color:var(--ink);}
+  .dev-nums{font-size:11px; color:var(--text-dim); white-space:nowrap; min-width:118px; text-align:right;}
+  .dev-legend{font-size:10.5px; color:var(--text-dim); font-style:italic; margin-top:4px;}
+
+  footer{margin-top:20px; text-align:center; font-size:10.5px; color:var(--text-dim); line-height:1.5;}
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="corner tl"><svg viewBox="0 0 34 34"><path d="M2 32 L2 8 Q2 2 8 2 L32 2" fill="none" stroke="#1e3a5c" stroke-width="1.4"/><circle cx="2" cy="32" r="2" fill="#a8823c"/></svg></div>
+  <div class="corner tr"><svg viewBox="0 0 34 34"><path d="M2 32 L2 8 Q2 2 8 2 L32 2" fill="none" stroke="#1e3a5c" stroke-width="1.4"/><circle cx="2" cy="32" r="2" fill="#a8823c"/></svg></div>
+  <div class="corner bl"><svg viewBox="0 0 34 34"><path d="M2 32 L2 8 Q2 2 8 2 L32 2" fill="none" stroke="#1e3a5c" stroke-width="1.4"/><circle cx="2" cy="32" r="2" fill="#a8823c"/></svg></div>
+  <div class="corner br"><svg viewBox="0 0 34 34"><path d="M2 32 L2 8 Q2 2 8 2 L32 2" fill="none" stroke="#1e3a5c" stroke-width="1.4"/><circle cx="2" cy="32" r="2" fill="#a8823c"/></svg></div>
+
+  <header>
+    <div class="eyebrow">ESG · Модуль диагностики</div>
+    <h1>Подсказка</h1>
+    <div class="sub">тест подсознания вместо мышечного теста</div>
+  </header>
+
+  <div class="dial-wrap">
+    <svg class="dial" viewBox="0 0 240 240">
+      <circle cx="120" cy="120" r="100" fill="none" stroke="rgba(30,58,92,.12)" stroke-width="14"/>
+      <circle id="arcYes" cx="120" cy="120" r="100" fill="none" stroke="#3f6b4a" stroke-width="14" stroke-dasharray="0 628" stroke-dashoffset="0"/>
+      <circle id="arcNo" cx="120" cy="120" r="100" fill="none" stroke="#8b3b3b" stroke-width="14" stroke-dasharray="0 628" stroke-dashoffset="0"/>
+      <circle id="arcRetest" cx="120" cy="120" r="100" fill="none" stroke="#7a6635" stroke-width="14" stroke-dasharray="0 628" stroke-dashoffset="0"/>
+    </svg>
+    <div class="needle" id="needle"></div>
+    <div class="marker-wrap" id="markerWrap"><div class="land-marker" id="landMarker"></div></div>
+    <div class="dial-center">
+      <div class="dial-word" id="dialWord">•</div>
+      <div class="dial-hint" id="dialHint">нажмите «начать»</div>
+      <div class="ms-live" id="msLive">0.0 мс</div>
+    </div>
+  </div>
+
+  <div class="stage" id="stageMsg">&nbsp;</div>
+
+  <button class="main" id="mainBtn">Начать</button>
+
+  <div class="result-card" id="resultCard">
+    <div class="result-line">
+      <div class="result-answer" id="resultAnswer">—</div>
+      <div class="result-streak" id="resultStreak"></div>
+    </div>
+    <div class="confirmed" id="confirmedMsg" style="display:none;">Подтверждено ✓</div>
+    <div class="result-precise" id="resultPrecise"></div>
+  </div>
+
+  <details class="settings">
+    <summary>Настройки соотношения</summary>
+    <div class="settings-body">
+      <div class="segbtns" id="presetBtns">
+        <button data-p="1,1,4" class="active">1 / 1 / 4</button>
+        <button data-p="1,1,6">1 / 1 / 6</button>
+        <button data-p="1,1,10">1 / 1 / 10</button>
+        <button data-p="custom">свои</button>
+      </div>
+
+      <div class="weights" style="margin-top:14px;">
+        <div class="wf"><span>Да</span><input type="number" id="wYes" min="0" value="1"></div>
+        <div class="wf"><span>Нет</span><input type="number" id="wNo" min="0" value="1"></div>
+        <div class="wf"><span>Перетест.</span><input type="number" id="wRetest" min="0" value="4"></div>
+      </div>
+      <div class="ratio-note" id="ratioNote">Вероятность: Да 16.7% · Нет 16.7% · Перетестируйте 66.7%</div>
+
+      <div class="row" style="margin-top:14px;">
+        <label>Длина сектора (мс на 1 ед. веса)</label>
+        <input type="number" id="unitMs" min="1" step="1" value="10">
+      </div>
+
+      <div class="row">
+        <label>Подтверждение ответа</label>
+        <select id="streakReq">
+          <option value="1">без подтверждения</option>
+          <option value="2" selected>2 раза подряд</option>
+          <option value="3">3 раза подряд</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label>Скорость мелькания</label>
+        <select id="spinSpeed">
+          <option value="fast" selected>быстрая</option>
+          <option value="veryfast">очень быстрая</option>
+        </select>
+      </div>
+    </div>
+  </details>
+
+  <div class="history">
+    <h3>История сессии</h3>
+    <ul class="hist-list" id="histList"></ul>
+    <button class="clear-btn" id="clearBtn">очистить историю</button>
+  </div>
+
+  <div class="deviation" id="deviationBlock">
+    <h3>Соответствие статистики <span id="devTotal">(0 тестов)</span></h3>
+    <div class="dev-row" data-key="yes">
+      <div class="dev-label"><span class="dot yes"></span>Да</div>
+      <div class="dev-track">
+        <div class="dev-target" id="devTargetYes"></div>
+        <div class="dev-actual yes" id="devActualYes"></div>
+      </div>
+      <div class="dev-nums" id="devNumsYes">— / —</div>
+    </div>
+    <div class="dev-row" data-key="no">
+      <div class="dev-label"><span class="dot no"></span>Нет</div>
+      <div class="dev-track">
+        <div class="dev-target" id="devTargetNo"></div>
+        <div class="dev-actual no" id="devActualNo"></div>
+      </div>
+      <div class="dev-nums" id="devNumsNo">— / —</div>
+    </div>
+    <div class="dev-row" data-key="retest">
+      <div class="dev-label"><span class="dot retest"></span>Перетест.</div>
+      <div class="dev-track">
+        <div class="dev-target" id="devTargetRetest"></div>
+        <div class="dev-actual retest" id="devActualRetest"></div>
+      </div>
+      <div class="dev-nums" id="devNumsRetest">— / —</div>
+    </div>
+    <div class="dev-legend">заливка — факт за сессию · тонкая метка — цель по весам</div>
+  </div>
+
+  <footer>
+    Инструмент для практики диагностики ESG. Ответ = остаток от деления реального времени (мс)<br>
+    на сумму весов — вычисление, а не генератор случайных чисел; момент фиксируется в вашем нажатии.
+  </footer>
+</div>
+
+<script>
+(function(){
+  const dialWord = document.getElementById('dialWord');
+  const dialHint = document.getElementById('dialHint');
+  const mainBtn = document.getElementById('mainBtn');
+  const stageMsg = document.getElementById('stageMsg');
+  const needle = document.getElementById('needle');
+  const resultCard = document.getElementById('resultCard');
+  const resultAnswer = document.getElementById('resultAnswer');
+  const resultStreak = document.getElementById('resultStreak');
+  const confirmedMsg = document.getElementById('confirmedMsg');
+  const resultPrecise = document.getElementById('resultPrecise');
+  const msLive = document.getElementById('msLive');
+  const markerWrap = document.getElementById('markerWrap');
+  const landMarker = document.getElementById('landMarker');
+  const histList = document.getElementById('histList');
+  const clearBtn = document.getElementById('clearBtn');
+  const devTotal = document.getElementById('devTotal');
+
+  const wYes = document.getElementById('wYes');
+  const wNo = document.getElementById('wNo');
+  const wRetest = document.getElementById('wRetest');
+  const ratioNote = document.getElementById('ratioNote');
+  const streakReq = document.getElementById('streakReq');
+  const unitMs = document.getElementById('unitMs');
+  const spinSpeed = document.getElementById('spinSpeed');
+  const presetBtns = document.getElementById('presetBtns');
+
+  const arcYes = document.getElementById('arcYes');
+  const arcNo = document.getElementById('arcNo');
+  const arcRetest = document.getElementById('arcRetest');
+  const CIRC = 2 * Math.PI * 100; // ~628.3
+
+  const LABELS = { yes: 'Да', no: 'Нет', retest: 'Перетестируйте' };
+
+  let state = 'idle'; // idle | spinning | settling
+  let cycleTimer = null;
+  let history = [];
+  let lastDecisive = null;
+  let streak = 0;
+
+  // Точка отсчёта — момент нажатия «Начать» (не ГСЧ, обновляется в startCycle).
+  let spinT0 = performance.now();
+
+  function elapsedMs(){
+    return performance.now() - spinT0;
+  }
+
+  function getUnitMs(){
+    const v = parseFloat(unitMs.value);
+    return v > 0 ? v : 1;
+  }
+
+  // МЕХАНИЗМ: берём реальное количество прошедших миллисекунд и берём
+  // остаток от деления на (сумма весов × длина сектора). Например, при
+  // весах 1/1/4 (total=6) и длине сектора 10 мс — полный цикл длится
+  // 60 мс: это по-прежнему быстрее, чем человек может сознательно
+  // отследить и подгадать, но крупнее исходной единицы в 1 мс, поэтому
+  // визуально движение стрелки чуть более "плавное". Остаток однозначно
+  // попадает в один из трёх диапазонов — никакого random()/crypto нет,
+  // это чистое вычисление от времени.
+  function readAt(elapsedRaw){
+    const {y, n, r, total} = getWeights();
+    const unit = getUnitMs();
+    const sy = y * unit, sn = n * unit, sr = r * unit, stotal = total * unit;
+    const modVal = stotal > 0 ? ((elapsedRaw % stotal) + stotal) % stotal : 0;
+    const norm = stotal > 0 ? modVal / stotal : 0;
+    let key;
+    if (modVal < sy) key = 'yes';
+    else if (modVal < sy + sn) key = 'no';
+    else key = 'retest';
+    let lo, hi;
+    if (key === 'yes'){ lo = 0; hi = sy; }
+    else if (key === 'no'){ lo = sy; hi = sy + sn; }
+    else { lo = sy + sn; hi = stotal; }
+    return { elapsed: elapsedRaw, modVal, total: stotal, norm, key, lo, hi, angle: norm * 360 };
+  }
+
+  function getWeights(){
+    const y = Math.max(0, parseFloat(wYes.value) || 0);
+    const n = Math.max(0, parseFloat(wNo.value) || 0);
+    const r = Math.max(0, parseFloat(wRetest.value) || 0);
+    const total = y + n + r || 1;
+    return {y, n, r, total};
+  }
+
+  function updateRatioNote(){
+    const {y, n, r, total} = getWeights();
+    const pct = v => (100 * v / total).toFixed(1);
+    const cycleMs = total * getUnitMs();
+    ratioNote.textContent = `Вероятность: Да ${pct(y)}% · Нет ${pct(n)}% · Перетестируйте ${pct(r)}% · цикл ${cycleMs.toFixed(0)} мс`;
+    drawArcs();
+    updateDeviation();
+  }
+
+  function pluralTests(n){
+    const mod10 = n % 10, mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return 'тест';
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'теста';
+    return 'тестов';
+  }
+
+  function updateDeviation(){
+    const {y, n, r, total} = getWeights();
+    const targets = {
+      yes: 100 * y / total,
+      no: 100 * n / total,
+      retest: 100 * r / total
+    };
+    const counts = {yes:0, no:0, retest:0};
+    history.forEach(h => counts[h.key]++);
+    const n_total = history.length;
+    devTotal.textContent = `(${n_total} ${pluralTests(n_total)})`;
+
+    ['yes','no','retest'].forEach(key => {
+      const cap = key.charAt(0).toUpperCase() + key.slice(1);
+      const target = targets[key];
+      const actualPct = n_total ? 100 * counts[key] / n_total : 0;
+      const dev = actualPct - target;
+
+      const targetEl = document.getElementById('devTarget' + cap);
+      const actualEl = document.getElementById('devActual' + cap);
+      const numsEl = document.getElementById('devNums' + cap);
+
+      targetEl.style.left = target.toFixed(1) + '%';
+      actualEl.style.width = actualPct.toFixed(1) + '%';
+
+      if (n_total === 0){
+        numsEl.textContent = `цель ${target.toFixed(1)}%`;
+      } else {
+        const sign = dev > 0 ? '+' : '';
+        numsEl.textContent = `${actualPct.toFixed(1)}% · цель ${target.toFixed(1)}% · ${sign}${dev.toFixed(1)}`;
+      }
+    });
+  }
+
+  function drawArcs(){
+    const {y, n, r, total} = getWeights();
+    const yLen = CIRC * y / total;
+    const nLen = CIRC * n / total;
+    const rLen = CIRC * r / total;
+    arcYes.setAttribute('stroke-dasharray', `${yLen} ${CIRC}`);
+    arcYes.setAttribute('stroke-dashoffset', 0);
+    arcNo.setAttribute('stroke-dasharray', `${nLen} ${CIRC}`);
+    arcNo.setAttribute('stroke-dashoffset', -yLen);
+    arcRetest.setAttribute('stroke-dasharray', `${rLen} ${CIRC}`);
+    arcRetest.setAttribute('stroke-dashoffset', -(yLen + nLen));
+  }
+
+  [wYes, wNo, wRetest].forEach(el => el.addEventListener('input', () => {
+    setActivePreset('custom');
+    updateRatioNote();
+  }));
+
+  unitMs.addEventListener('input', updateRatioNote);
+
+  presetBtns.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.p;
+      setActivePreset(p);
+      if (p !== 'custom'){
+        const [y,n,r] = p.split(',');
+        wYes.value = y; wNo.value = n; wRetest.value = r;
+      }
+      updateRatioNote();
+    });
+  });
+
+  function setActivePreset(p){
+    presetBtns.querySelectorAll('button').forEach(b => {
+      b.classList.toggle('active', b.dataset.p === p);
+    });
+  }
+
+  clearBtn.addEventListener('click', () => {
+    history = [];
+    lastDecisive = null;
+    streak = 0;
+    renderHistory();
+    resultCard.classList.remove('show');
+    updateDeviation();
+  });
+
+  function renderHistory(){
+    histList.innerHTML = '';
+    history.slice().reverse().forEach(h => {
+      const li = document.createElement('li');
+      li.innerHTML = `<span class="a ${h.key}">${LABELS[h.key]}</span><span>${h.time}</span>`;
+      histList.appendChild(li);
+    });
+  }
+
+  let rafId = null;
+  let lastShownKey = null;
+  let currentSpeedMul = 1;
+
+  function startCycle(){
+    dialHint.textContent = 'коснитесь, чтобы остановить';
+    needle.style.transition = 'none';
+    landMarker.classList.remove('show');
+    lastShownKey = null;
+    currentSpeedMul = spinSpeed.value === 'veryfast' ? 1.6 : 1;
+    spinT0 = performance.now();
+    function frame(){
+      const t = elapsedMs() * currentSpeedMul;
+      const read = readAt(t);
+      if (read.key !== lastShownKey){
+        dialWord.textContent = LABELS[read.key];
+        lastShownKey = read.key;
+      }
+      dialWord.classList.add('hot');
+      needle.style.transform = `translate(-50%,-100%) rotate(${read.angle}deg)`;
+      msLive.textContent = t.toFixed(1) + ' мс';
+      if (state === 'spinning') rafId = requestAnimationFrame(frame);
+    }
+    rafId = requestAnimationFrame(frame);
+  }
+
+  function stopCycle(){
+    if (rafId) cancelAnimationFrame(rafId);
+    dialWord.classList.remove('hot');
+  }
+
+  function settleTo(angle){
+    return new Promise(resolve => {
+      needle.style.transition = 'transform 220ms cubic-bezier(.2,.7,.3,1)';
+      needle.style.transform = `translate(-50%,-100%) rotate(${angle}deg)`;
+      markerWrap.style.transform = `rotate(${angle}deg)`;
+      setTimeout(resolve, 230);
+    });
+  }
+
+  function recordAndShow(read){
+    const key = read.key;
+    landMarker.classList.add('show');
+    const now = new Date();
+    const time = now.toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    history.push({key, time});
+    if (history.length > 40) history.shift();
+
+    let confirmed = false;
+    if (key === 'retest'){
+      // не влияет на серию подтверждения
+    } else {
+      if (key === lastDecisive){
+        streak += 1;
+      } else {
+        lastDecisive = key;
+        streak = 1;
+      }
+      const req = parseInt(streakReq.value, 10);
+      confirmed = streak >= req;
+    }
+
+    resultAnswer.textContent = LABELS[key];
+    resultAnswer.className = 'result-answer ' + key;
+    if (key === 'retest'){
+      resultStreak.textContent = 'требуется повтор';
+      confirmedMsg.style.display = 'none';
+    } else {
+      const req = parseInt(streakReq.value, 10);
+      resultStreak.textContent = req > 1 ? `совпадений подряд: ${streak}/${req}` : '';
+      confirmedMsg.style.display = confirmed ? 'block' : 'none';
+    }
+
+    resultPrecise.innerHTML =
+      `Прошло: <b>${read.elapsed.toFixed(2)} мс</b><br>` +
+      `Остаток (mod ${read.total.toFixed(2)}): <b>${read.modVal.toFixed(3)}</b> → диапазон [${read.lo.toFixed(2)}–${read.hi.toFixed(2)})<br>` +
+      `Угол стрелки: <b>${read.angle.toFixed(1)}°</b>`;
+
+    resultCard.classList.add('show');
+    renderHistory();
+    updateDeviation();
+    dialWord.textContent = LABELS[key];
+    dialHint.textContent = 'нажмите «начать» для нового теста';
+  }
+
+  mainBtn.addEventListener('click', async () => {
+    if (state === 'idle'){
+      state = 'spinning';
+      resultCard.classList.remove('show');
+      mainBtn.textContent = 'Стоп';
+      mainBtn.classList.add('stopping');
+      stageMsg.textContent = 'идёт быстрая смена вариантов…';
+      startCycle();
+    } else if (state === 'spinning'){
+      const tStop = elapsedMs() * currentSpeedMul;
+      state = 'settling';
+      stopCycle();
+      mainBtn.disabled = true;
+      stageMsg.textContent = 'фиксация ответа…';
+
+      const read = readAt(tStop);
+      await settleTo(read.angle);
+
+      recordAndShow(read);
+      stageMsg.textContent = '';
+      mainBtn.disabled = false;
+      mainBtn.textContent = 'Начать';
+      mainBtn.classList.remove('stopping');
+      state = 'idle';
+    }
+  });
+
+  updateRatioNote();
+})();
+</script>
+</body>
+</html>
